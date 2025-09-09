@@ -1,6 +1,6 @@
 use super::*;
 
-use chrono::naive::NaiveDateTime;
+use chrono::{DateTime, NaiveDateTime, Utc};
 use tabled::Column;
 
 #[derive(Tabled)]
@@ -77,10 +77,12 @@ pub fn output_info(qcow: &qcow::Qcow2) {
                     .vm_state_size
                     .file_size(opts::BINARY)
                     .unwrap_or_else(|x| x),
-                time: NaiveDateTime::from_timestamp(
+                time: DateTime::from_timestamp(
                     snapshot.time.secs as _,
                     snapshot.time.nanosecs as _,
-                ),
+                )
+                .unwrap_or(DateTime::<Utc>::MIN_UTC)
+                .naive_utc()
             })
             .collect();
 
